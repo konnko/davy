@@ -51,7 +51,7 @@ defmodule Davy.Telemetry do
   | `:overwrite`   | `:copy`, `:move`    | Whether the destination may be overwritten  |
   | `:properties`  | property operations | List of `{namespace, name}` tuples          |
   | `:conn`        | `:authenticate`     | `Plug.Conn` at authentication time          |
-  | `:result`      | stop                | `:ok \\| :error \\| :partial`                 |
+  | `:result`      | stop                | `:ok \\| :error \\| :partial \\| :redirect`    |
 
   ## Lock store callbacks
 
@@ -139,6 +139,7 @@ defmodule Davy.Telemetry do
   defp summarise_result({:error, reason}) when is_atom(reason), do: {:error, reason}
   defp summarise_result({:error, _}), do: :error
   defp summarise_result({:partial, _}), do: :partial
+  defp summarise_result({:redirect, _}), do: :redirect
   defp summarise_result(list) when is_list(list), do: :ok
   defp summarise_result(_), do: :ok
 end

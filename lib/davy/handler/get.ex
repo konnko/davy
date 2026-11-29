@@ -49,8 +49,16 @@ defmodule Davy.Handler.Get do
 
     case result do
       {:ok, content} -> send_content(conn, resource, content, range_opts)
+      {:redirect, url} -> send_redirect(conn, url)
       {:error, error} -> Helpers.send_error(conn, error)
     end
+  end
+
+  # The content lives elsewhere: the client repeats the GET, with its Range, at `url`.
+  defp send_redirect(conn, url) do
+    conn
+    |> put_resp_header("location", url)
+    |> send_resp(302, "")
   end
 
   defp send_content(conn, resource, content, range_opts) do

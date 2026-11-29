@@ -89,9 +89,15 @@ defmodule Davy.Backend do
   resource's `etag`: it gets the whole content.
 
   Return `{:ok, iodata}` or `{:ok, enumerable}` for streaming.
+
+  Return `{:redirect, url}` when the client should fetch the content from
+  another address, such as a pre-signed object storage URL: the response is
+  `302 Found` with `url` in `Location`. The client repeats the request there,
+  `Range` included, so `opts` can be ignored. `url` has to authorize the
+  request by itself — clients do not send their credentials to another host.
   """
   @callback get_content(auth_context(), resource(), opts :: map()) ::
-              {:ok, iodata() | Enumerable.t()} | {:error, error()}
+              {:ok, iodata() | Enumerable.t()} | {:redirect, String.t()} | {:error, error()}
 
   @doc """
   Create or replace a file at the given path.

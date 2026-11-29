@@ -426,6 +426,39 @@ defmodule Davy.PlugTest do
     end
   end
 
+  describe "GET (redirecting backend)" do
+    setup do
+      {:ok, opts: Davy.Plug.init(backend: Davy.Test.RedirectingBackend)}
+    end
+
+    test "sends the client to the address the backend gave", %{opts: opts} do
+      conn(:put, "/test.txt", "hello world") |> call(opts)
+
+      resp = conn(:get, "/test.txt") |> call(opts)
+
+      assert resp.status == 302
+      assert get_header(resp, "location") == "https://storage.example/test.txt"
+      assert resp.resp_body == ""
+    end
+
+    test "answers HEAD from the resource, without a redirect", %{opts: opts} do
+      conn(:put, "/test.txt", "hello world") |> call(opts)
+
+      resp = conn(:head, "/test.txt") |> call(opts)
+
+      assert resp.status == 200
+      assert get_header(resp, "content-length") == "11"
+    end
+
+    test "still refuses a range outside the file itself", %{opts: opts} do
+      conn(:put, "/test.txt", "hello world") |> call(opts)
+
+      resp = get_range("/test.txt", "bytes=50-60", opts)
+
+      assert resp.status == 416
+    end
+  end
+
   describe "HEAD" do
     test "returns headers without body", %{opts: opts} do
       conn(:put, "/test.txt", "hello")
